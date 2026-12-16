@@ -21,19 +21,19 @@ public class CouponService {
 
     @Transactional
     public CouponDto createCoupon(CouponDto couponDto) {
-        Coupon coupon = couponDto.toEntity();
+        Coupon coupon = toEntity(couponDto);
         coupon.setId(null); // let the database generate the id
-        return CouponDto.fromEntity(couponRepository.save(coupon));
+        return toDto(couponRepository.save(coupon));
     }
 
     public List<CouponDto> getAllCoupons() {
         return couponRepository.findAll().stream()
-                .map(CouponDto::fromEntity)
+                .map(this::toDto)
                 .toList();
     }
 
     public CouponDto getCouponById(Long id) {
-        return CouponDto.fromEntity(findEntityById(id));
+        return toDto(findEntityById(id));
     }
 
     public CouponDto getCouponByCode(String code) {
@@ -41,7 +41,7 @@ public class CouponService {
         if (coupon == null) {
             throw new NoSuchElementException("Coupon not found with code: " + code);
         }
-        return CouponDto.fromEntity(coupon);
+        return toDto(coupon);
     }
 
     @Transactional
@@ -50,7 +50,7 @@ public class CouponService {
         existing.setCode(couponDto.code());
         existing.setDiscount(couponDto.discount());
         existing.setExpDate(couponDto.expDate());
-        return CouponDto.fromEntity(couponRepository.save(existing));
+        return toDto(couponRepository.save(existing));
     }
 
     @Transactional
@@ -64,5 +64,23 @@ public class CouponService {
     private Coupon findEntityById(Long id) {
         return couponRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Coupon not found with id: " + id));
+    }
+
+    private CouponDto toDto(Coupon coupon) {
+        return new CouponDto(
+                coupon.getId(),
+                coupon.getCode(),
+                coupon.getDiscount(),
+                coupon.getExpDate()
+        );
+    }
+
+    private Coupon toEntity(CouponDto couponDto) {
+        return new Coupon(
+                couponDto.id(),
+                couponDto.code(),
+                couponDto.discount(),
+                couponDto.expDate()
+        );
     }
 }
